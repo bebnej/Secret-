@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#35152f">
+<title>Just One Question 💍</title>
+<style>
+:root { --pink:#ff78a8; --cream:#fff6f8; --ink:#54243f; }
+* { box-sizing:border-box; }
+body {
+  margin:0; min-height:100vh; overflow:hidden; display:grid; place-items:center;
+  padding:18px; color:var(--cream);
+  font-family:Georgia, "Times New Roman", serif;
+  background:radial-gradient(ellipse at 50% 25%, #754064 0%, #35152f 48%, #170e25 100%);
+}
+.stars, .petals { position:fixed; inset:0; pointer-events:none; overflow:hidden; }
+.star { position:absolute; color:#fff2c9; opacity:.75; animation:twinkle 2.4s ease-in-out infinite alternate; }
+@keyframes twinkle { to { opacity:.15; transform:scale(.6); } }
+.card {
+  position:relative; z-index:2; width:min(94vw,470px); padding:34px 25px 30px;
+  text-align:center; border:1px solid #ffd4e577; border-radius:30px;
+  background:linear-gradient(150deg, #fffafbeF, #ffeaf2f2);
+  color:var(--ink); box-shadow:0 24px 90px #08030c88;
+  animation:cardIn 1s cubic-bezier(.2,.8,.2,1) both;
+}
+@keyframes cardIn { from { opacity:0; transform:translateY(24px) scale(.96); } to { opacity:1; transform:none; } }
+.eyebrow { font:700 11px/1.4 system-ui,sans-serif; letter-spacing:3px; text-transform:uppercase; color:#b65a7e; }
+.icon { font-size:52px; margin:15px 0 8px; animation:float 3s ease-in-out infinite; }
+@keyframes float { 50% { transform:translateY(-9px) rotate(4deg); } }
+h1 { font-size:clamp(30px,8vw,43px); line-height:1.08; margin:12px 0; }
+.message { min-height:78px; font-size:17px; line-height:1.55; margin:12px auto 22px; max-width:350px; }
+.progress { height:4px; border-radius:9px; background:#f4d5e1; overflow:hidden; margin:0 auto 22px; max-width:270px; }
+.progress span { display:block; height:100%; width:0; background:linear-gradient(90deg,#e85d91,#b96bd6); border-radius:9px; transition:width 1s linear; }
+.buttons { display:flex; justify-content:center; gap:12px; flex-wrap:wrap; min-height:52px; }
+button { border:0; border-radius:999px; padding:14px 23px; font:700 15px system-ui,sans-serif; cursor:pointer; touch-action:manipulation; }
+#yes { color:white; background:linear-gradient(135deg,#fa6f9f,#d94d88); box-shadow:0 8px 20px #d94d8844; }
+#think { color:#9b4770; background:#ffe0eb; }
+#answer { min-height:28px; margin-top:18px; color:#c13d78; font:700 15px system-ui,sans-serif; }
+.signature { margin-top:16px; font:italic 13px system-ui,sans-serif; color:#a66b86; }
+.floaty { position:fixed; bottom:-50px; z-index:1; pointer-events:none; animation:rise linear forwards; }
+@keyframes rise { to { transform:translateY(-115vh) rotate(35deg); opacity:0; } }
+#think.dodging { position:fixed; z-index:10; transition:left .14s ease,top .14s ease; }
+button:focus-visible { outline:3px solid #7d3c65; outline-offset:4px; }
+@media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms !important; transition-duration:.01ms !important; } }
+</style>
+</head>
+<body>
+<div class="stars" id="stars"></div>
+<div class="petals" id="petals"></div>
+<main class="card">
+  <div class="eyebrow">A little moment, just for you</div>
+  <div class="icon" id="icon">✨</div>
+  <h1 id="title">Before I ask…</h1>
+  <p class="message" id="message">I wanted to make this moment a little special. So take a breath, and let me tell you something from my heart. 💗</p>
+  <div class="progress"><span id="progress"></span></div>
+  <div class="buttons" id="buttons" style="visibility:hidden">
+    <button id="yes" type="button">YES! 💖</button>
+    <button id="think" type="button">Let me think 🤭</button>
+  </div>
+  <div id="answer" aria-live="polite"></div>
+  <div class="signature" id="signature">Made with a little courage and a lot of affection.</div>
+</main>
+<script>
+const title = document.getElementById('title');
+const message = document.getElementById('message');
+const icon = document.getElementById('icon');
+const progress = document.getElementById('progress');
+const buttons = document.getElementById('buttons');
+const signature = document.getElementById('signature');
+
+const stars = document.getElementById('stars');
+for (let i=0;i<45;i++) {
+  const s=document.createElement('span'); s.className='star'; s.textContent='✦';
+  s.style.left=Math.random()*100+'%'; s.style.top=Math.random()*100+'%';
+  s.style.fontSize=(7+Math.random()*12)+'px'; s.style.animationDelay=Math.random()*3+'s';
+  stars.appendChild(s);
+}
+const moments = [
+  {at:0, icon:'✨', title:'Before I ask…', text:'I wanted to make this moment a little special. So take a breath, and let me tell you something from my heart. 💗'},
+  {at:12000, icon:'🌷', title:'A little thought…', text:'Some people make an ordinary day feel brighter just by being part of it. You are that kind of person.'},
+  {at:26000, icon:'💫', title:'And honestly…', text:'I may not have the perfect words, but I know I wanted to ask you something that means a lot to me.'},
+  {at:40000, icon:'💍', title:'So here it is…', text:'Will you be my wife? I would love to build beautiful memories together, one day at a time. ❤️'}
+];
+const total=52000;
+let start=Date.now(), shown=-1;
+function tick() {
+  const elapsed=Date.now()-start;
+  progress.style.width=Math.min(100,elapsed/total*100)+'%';
+  for(let i=moments.length-1;i>=0;i--) {
+    if(elapsed>=moments[i].at && shown<i) {
+      shown=i; icon.textContent=moments[i].icon; title.textContent=moments[i].title;
+      message.textContent=moments[i].text;
+    }
+  }
+  if(elapsed>=40000) buttons.style.visibility='visible';
+  if(elapsed<total) requestAnimationFrame(tick);
+  else progress.style.width='100%';
+}
+requestAnimationFrame(tick);
+
+function floatHeart() {
+  const el=document.createElement('div'); el.className='floaty';
+  el.textContent=['💗','💕','🌸','✨','💖'][Math.floor(Math.random()*5)];
+  el.style.left=Math.random()*100+'vw';
+  el.style.fontSize=(18+Math.random()*22)+'px';
+  el.style.animationDuration=(4+Math.random()*4)+'s';
+  document.body.appendChild(el); setTimeout(()=>el.remove(),8500);
+}
+const heartTimer=setInterval(floatHeart,850);
+
+const think=document.getElementById('think');
+function dodgeThink() {
+  think.classList.add('dodging');
+  const margin=12, maxX=Math.max(margin,innerWidth-think.offsetWidth-margin);
+  const maxY=Math.max(margin,innerHeight-think.offsetHeight-margin);
+  think.style.left=(margin+Math.random()*(maxX-margin))+'px';
+  think.style.top=(margin+Math.random()*(maxY-margin))+'px';
+}
+think.addEventListener('pointerenter',dodgeThink);
+think.addEventListener('touchstart',e=>{e.preventDefault();dodgeThink();},{passive:false});
+think.addEventListener('focus',dodgeThink);
+think.addEventListener('click',dodgeThink);
+
+document.getElementById('yes').addEventListener('click',()=>{
+  clearInterval(heartTimer);
+  icon.textContent='💍';
+  title.textContent='A beautiful YES! 💖';
+  message.textContent='You just made this moment unforgettable. Here’s to laughter, kindness, adventures, and a beautiful future together. 🥹';
+  buttons.style.visibility='hidden';
+  think.classList.remove('dodging');
+  think.style.display='none';
+  document.getElementById('yes').textContent='YES, FOREVER! ❤️';
+  document.getElementById('yes').style.display='inline-block';
+  document.getElementById('answer').textContent='Sending you a thousand happy hearts!';
+  signature.textContent='Here’s to our next chapter. ✨';
+  for(let i=0;i<70;i++) setTimeout(floatHeart,i*65);
+});
+</script>
+</body>
+</html>
